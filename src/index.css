@@ -1,0 +1,1299 @@
+/* Served with the site and preloaded by index.html, so text is drawn in them from the start. */
+@font-face {
+  font-family: 'Host Grotesk';
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('../node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+/* Stand-ins with about the same letter widths, so little moves if a font arrives late. */
+@font-face {
+  font-family: 'Host Fallback';
+  src: local('Arial'), local('Roboto');
+  size-adjust: 104.6%;
+}
+
+@font-face {
+  font-family: 'Mono Fallback';
+  src: local('Courier New'), local('Cousine');
+  size-adjust: 100%;
+}
+
+/* Dark palette sampled from the JTX app; the name and mark are our own. */
+:root {
+  --paper: #101010;
+  --chip: #232322;
+  --chip-on: #373735;
+  --rule: #232322;
+  --edge: #3b3b36;
+  --ink: #f2f1ee;
+  --soft: #a7a79f;
+  --muted: #8c8c81;
+  --good: #70d6af;
+  --bad: #e8695e;
+  --bad-wash: rgba(232, 105, 94, 0.1);
+
+  --font: 'Host Grotesk', 'Host Fallback', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'Geist Mono', 'Mono Fallback', ui-monospace, monospace;
+  --gutter: 24px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme='light'] {
+  --paper: #f7f6f3;
+  --chip: #e9e8e3;
+  --chip-on: #d6d5ce;
+  --rule: #e2e1db;
+  --edge: #c9c8c0;
+  --ink: #171715;
+  --soft: #4c4c46;
+  --muted: #66665d;
+  --good: #14724f;
+  --bad: #b93a30;
+  --bad-wash: rgba(185, 58, 48, 0.07);
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Keeps the scroll bar's space on short pages too, so nothing moves sideways when it comes and goes. */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--good);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+/* Full-width bar over a column framed by hairlines. */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 54px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.topbar h1 {
+  padding-right: 24px;
+  border-right: 1px solid var(--edge);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 24px;
+  margin-right: auto;
+}
+
+.topbar a {
+  padding: 6px 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.topbar a:hover,
+.topbar a[aria-current] {
+  color: var(--ink);
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  border: solid var(--rule);
+  border-width: 0 1px;
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 14px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.intro p {
+  margin: 0;
+}
+
+.intro .disclaimer {
+  color: var(--ink);
+}
+
+.block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* Switches: a rounded pill by default, square chips for tokens, plain text for the chart's sizes. */
+.theme-toggle {
+  display: inline-flex;
+  position: relative;
+  border-radius: 999px;
+  background: var(--chip);
+}
+
+/* The marker that slides to the chosen button. Placed by Switch.tsx. */
+.thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: inherit;
+  background: var(--chip-on);
+  transition: transform 0.32s var(--ease), width 0.32s var(--ease);
+}
+
+.theme-btn > span {
+  position: relative;
+}
+
+.theme-btn {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--soft);
+  font: 500 0.6875rem var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.theme-btn:hover {
+  color: var(--ink);
+}
+
+.theme-btn[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+/* Until the marker has been placed. */
+.thumb:not([style]) ~ .theme-btn[aria-pressed='true'] {
+  background: var(--chip-on);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 16px var(--gutter);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Symbols keep their case: the small x is part of the name. */
+.chips .theme-btn {
+  padding: 8px 14px;
+  border-radius: 0;
+  background: var(--chip);
+  font: 500 0.8125rem var(--font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.range {
+  background: transparent;
+}
+
+.range .thumb {
+  display: none;
+}
+
+.range .theme-btn {
+  padding: 6px 9px;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.range .theme-btn[aria-pressed='true'] {
+  background: transparent;
+  color: var(--ink);
+}
+
+article > * {
+  margin-left: var(--gutter);
+  margin-right: var(--gutter);
+}
+
+article > .block-head {
+  align-items: center;
+  margin-top: 20px;
+}
+
+.stock-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+
+.stock-title h2 {
+  font-size: 3rem;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.stock-title span {
+  color: var(--muted);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+
+.primary {
+  padding: 8px 16px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 0.875rem var(--font);
+  cursor: pointer;
+  transition: transform 0.12s, background 0.2s;
+}
+
+.primary:hover {
+  background: var(--soft);
+}
+
+.primary:active {
+  transform: scale(0.97);
+}
+
+.quoted {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.dot.failed {
+  background: var(--bad);
+}
+
+.loading .dot {
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+/* Space is held while quotes load, so the tables don't move. */
+.summary {
+  min-height: 1.5em;
+  margin-top: 8px;
+  margin-bottom: 0;
+  color: var(--soft);
+}
+
+.summary strong {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* Cells run edge to edge and are parted by one line, like the stat row of a portfolio. */
+.sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  position: relative;
+  overflow-x: clip;
+  margin: 20px 0 0;
+  border: solid var(--rule);
+  border-width: 1px 0;
+}
+
+/* A light runs along the top of the live table while quotes are on their way. */
+article > .sides::before {
+  content: '';
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 20%, var(--good), transparent 80%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+article.loading > .sides::before {
+  opacity: 1;
+  animation: sweep 1.1s ease-in-out infinite;
+}
+
+/* Quotes from before this load, until the new ones are in. */
+tbody td,
+.tile-value {
+  transition: opacity 0.25s, color 0.25s;
+}
+
+.behind :is(tbody td, .tile-value) {
+  opacity: 0.6;
+}
+
+.side-card {
+  padding: 18px calc(var(--gutter) - 10px) 6px;
+}
+
+.side-card + .side-card {
+  border-left: 1px solid var(--rule);
+}
+
+.side-card :is(h3, h4) {
+  display: inline-block;
+  margin: 0 0 10px 10px;
+  padding: 7px 12px;
+  background: var(--chip);
+  font: 500 0.75rem var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+/* Fixed columns, so no figure can move its neighbours. */
+.cols-quote th:nth-child(1),
+.cols-compare th:nth-child(1) {
+  width: 31%;
+}
+
+.cols-quote th:nth-child(2),
+.cols-compare th:nth-child(2),
+.cols-compare th:nth-child(3) {
+  width: 22%;
+}
+
+.cols-quote th:nth-child(3) {
+  width: 18%;
+}
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+thead th {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--edge);
+  font: 400 0.75rem var(--mono);
+  color: var(--muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+tbody th,
+tbody td {
+  /* Tall enough for the "fills only" line, so a partial row doesn't shift the table. */
+  height: 52px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+tbody th {
+  font-weight: 600;
+  text-align: left;
+}
+
+thead th.num,
+.num {
+  text-align: right;
+  font-family: var(--mono);
+}
+
+tbody .num {
+  color: var(--soft);
+}
+
+.strong {
+  font-weight: 500;
+}
+
+.reference > *,
+tbody .reference .num {
+  height: 40px;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.reference td[colspan] {
+  font-family: var(--font);
+  font-size: 0.8125rem;
+}
+
+.fills-only {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--bad);
+}
+
+.good,
+tbody .good {
+  color: var(--good);
+}
+
+.bad,
+tbody .bad {
+  color: var(--bad);
+}
+
+.flat,
+tbody .flat {
+  color: var(--muted);
+}
+
+.note {
+  min-height: 1.5em;
+  margin-top: 12px;
+  margin-bottom: 0;
+  max-width: 88ch;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.error {
+  margin-top: 16px;
+  margin-bottom: 0;
+  padding: 10px 14px;
+  border-left: 2px solid var(--bad);
+  background: var(--bad-wash);
+}
+
+/* Sections under the live table. Off screen they aren't drawn or animated until scrolled near. */
+.block {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+  margin: 28px 0 0;
+  padding: 24px var(--gutter) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.block > .sides,
+.block > .tiles {
+  margin-left: calc(-1 * var(--gutter));
+  margin-right: calc(-1 * var(--gutter));
+}
+
+.block > h3,
+.block-head h3 {
+  font-size: 1.375rem;
+}
+
+.lede {
+  margin: 4px 0 0;
+  max-width: 78ch;
+  color: var(--soft);
+  font-size: 0.9375rem;
+}
+
+.note.warn {
+  color: var(--bad);
+}
+
+thead th.wrap {
+  min-width: 10ch;
+  white-space: normal;
+}
+
+.reason {
+  display: inline-block;
+  max-width: 14ch;
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 0;
+  border: solid var(--rule);
+  border-width: 1px 0;
+}
+
+/* A tile row that ends its section shares the next section's line. */
+.block > .tiles:last-child {
+  border-bottom: 0;
+}
+
+.block:has(> .tiles:last-child) + .block {
+  margin-top: 0;
+}
+
+.tile {
+  padding: 18px var(--gutter) 20px;
+}
+
+.tile + .tile {
+  border-left: 1px solid var(--rule);
+}
+
+.tile dt {
+  font: 400 0.75rem var(--mono);
+  color: var(--soft);
+}
+
+.tile dd {
+  margin: 0;
+}
+
+.tile .tile-value {
+  margin-top: 6px;
+  font-size: 2.25rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.tile .tile-sub {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+/* History chart. Its room is kept while the file loads. */
+.curve.room {
+  min-height: 428px;
+}
+
+.curve {
+  margin: 20px 0 0;
+}
+
+.curve svg {
+  display: block;
+  width: 100%;
+  height: 300px;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.curve .grid {
+  stroke: var(--rule);
+}
+
+.curve .zero {
+  stroke: var(--muted);
+}
+
+.curve .hover-line {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+
+.curve .tick {
+  fill: var(--muted);
+  font: 12px var(--mono);
+}
+
+.series-buy {
+  --line: var(--good);
+}
+
+.series-sell {
+  --line: var(--bad);
+}
+
+.curve path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  /* Changing the order size bends the line into its new shape. */
+  transition: d 0.5s var(--ease);
+}
+
+.series-sell path {
+  stroke-dasharray: 6 4;
+}
+
+.curve .lines {
+  animation: draw 0.9s var(--ease) backwards;
+}
+
+.curve .lines circle {
+  transition: transform 0.5s var(--ease);
+}
+
+.curve circle {
+  fill: var(--line);
+  stroke: var(--paper);
+  stroke-width: 1.5;
+}
+
+.curve circle.partial {
+  fill: var(--paper);
+  stroke: var(--line);
+}
+
+.trend-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px 4px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.trend-legend .key {
+  width: 20px;
+}
+
+.key-buy {
+  border-top: 2px solid var(--good);
+}
+
+.key-sell {
+  margin-left: 10px;
+  border-top: 2px dashed var(--bad);
+}
+
+.trend-readout {
+  min-height: 1.5em;
+  margin: 6px 4px 0;
+  font-size: 0.875rem;
+}
+
+.trend-readout b {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.curve figcaption {
+  margin: 8px 4px 0;
+  max-width: 78ch;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.coverage {
+  margin-top: 32px;
+  padding: 18px var(--gutter) 32px;
+  border-top: 1px solid var(--rule);
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.coverage p {
+  margin: 0 0 6px;
+  max-width: 88ch;
+}
+
+.method summary {
+  margin-bottom: 8px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Fill X-ray. */
+.xray {
+  min-height: 80vh;
+}
+
+.xray-head {
+  padding: 24px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+}
+
+.xray-head h2 {
+  font-size: 3rem;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.xray-head > p {
+  margin: 8px 0 20px;
+  color: var(--soft);
+}
+
+.xray-search {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.xray-search input {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--edge);
+  border-right: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  /* At least 16px, or phones zoom in when it is tapped. */
+  font: 1rem var(--mono);
+  text-overflow: ellipsis;
+}
+
+.xray-search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.xray-search input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.xray-search .primary {
+  padding: 8px 22px;
+}
+
+.xray-search > p {
+  flex-basis: 100%;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 0.8125rem;
+}
+
+.examples span {
+  margin-right: 6px;
+  color: var(--muted);
+}
+
+.examples a {
+  padding: 7px 12px;
+  background: var(--chip);
+  color: var(--soft);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s, background 0.2s;
+}
+
+.examples a:hover,
+.examples a[aria-current] {
+  color: var(--ink);
+}
+
+.examples a[aria-current] {
+  background: var(--chip-on);
+}
+
+.own-node {
+  margin-top: 14px;
+  max-width: 720px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.own-node summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.own-node p {
+  margin: 8px 0 10px;
+}
+
+.xray-wait,
+.xray-error {
+  margin: 20px var(--gutter);
+}
+
+.xray-wait {
+  color: var(--soft);
+}
+
+/* Parts arrive in reading order. */
+.xray-result > * {
+  animation: rise 0.5s var(--ease) backwards;
+}
+
+.xray-result > :nth-child(3) {
+  animation-delay: 60ms;
+}
+
+.xray-result > :nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.xray-result > :nth-child(n + 5) {
+  animation-delay: 180ms;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.xray-kind {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  margin-bottom: 0;
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+
+.xray-title {
+  margin-top: 8px;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.xray-result > .tiles {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.tiles.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.split {
+  margin-top: 22px;
+}
+
+.split-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) 84px 130px;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 0;
+  font-size: 0.875rem;
+  color: var(--soft);
+}
+
+.split-row.total {
+  margin-top: 4px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.split-row b {
+  text-align: right;
+  font: 500 0.875rem var(--mono);
+}
+
+.split-note {
+  font-family: var(--mono);
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.split-bar {
+  height: 8px;
+  background: var(--chip);
+}
+
+.split-bar i {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--bad);
+  transform-origin: left;
+  animation: grow 0.7s var(--ease) calc(200ms + var(--i, 0) * 30ms) backwards;
+}
+
+.split-bar i.better {
+  background: var(--good);
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.xray-curve {
+  margin: 22px var(--gutter) 0;
+}
+
+.xray-curve svg {
+  height: 260px;
+  cursor: default;
+}
+
+.series-market {
+  --line: var(--soft);
+}
+
+.key-market {
+  border-top: 2px solid var(--soft);
+}
+
+.key-fill {
+  width: 9px;
+  height: 9px;
+  margin-left: 10px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.curve .fill-dot {
+  fill: var(--good);
+}
+
+.curve .fill-ring {
+  fill: none;
+  stroke: var(--good);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring 1.4s var(--ease) 0.6s 2 both;
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(4);
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-top: 24px;
+}
+
+.facts dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 36px;
+  margin: 0;
+}
+
+.facts dt {
+  font: 400 0.75rem var(--mono);
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+}
+
+.facts a {
+  color: var(--ink);
+  font-size: 0.875rem;
+  text-underline-offset: 3px;
+}
+
+/* Figures. Only opacity and transforms move, so the browser never lays the page out again for them. */
+.bone {
+  display: inline-block;
+  width: 5ch;
+  height: 0.7em;
+  border-radius: 2px;
+  background: var(--chip);
+  animation: pulse 0.9s ease-in-out infinite alternate;
+}
+
+.appear {
+  animation: appear 0.35s ease-out calc(var(--i, 0) * 30ms) backwards;
+}
+
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: clip;
+}
+
+.roll > span {
+  display: inline-block;
+}
+
+.roll::before {
+  content: attr(data-was);
+  position: absolute;
+  inset: 0 0 0 auto;
+  white-space: pre;
+}
+
+.roll > span,
+.roll::before {
+  animation: roll-in 0.5s var(--ease) calc(var(--i, 0) * 30ms) both;
+}
+
+.roll::before {
+  animation-name: roll-out;
+}
+
+.up {
+  --from: 100%;
+  --to: -100%;
+}
+
+.down {
+  --from: -100%;
+  --to: 100%;
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateY(var(--from));
+  }
+}
+
+@keyframes roll-out {
+  to {
+    transform: translateY(var(--to));
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: translateX(-70%);
+  }
+  to {
+    transform: translateX(70%);
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* The built page holds one token. For a link to another, its place is kept empty until the script runs. */
+.other-token :is(main, .topbar nav) {
+  visibility: hidden;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .sides {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side-card + .side-card {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+@media (max-width: 560px) {
+  :root {
+    --gutter: 16px;
+  }
+
+  .topbar,
+  .topbar nav {
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    padding-right: 10px;
+    font-size: 1.0625rem;
+  }
+
+  .topbar .theme-btn {
+    padding: 7px 8px;
+    font-size: 0.625rem;
+    letter-spacing: 0;
+  }
+
+  .page {
+    border: 0;
+  }
+
+  /* Equal shares of one row, whichever group is shown. */
+  .chips {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .chips .theme-btn {
+    flex: 1 1 0;
+    padding: 8px 0;
+  }
+
+  .stock-title {
+    flex-direction: column;
+  }
+
+  .stock-title h2 {
+    font-size: 2.5rem;
+  }
+
+  .status {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .curve.room {
+    min-height: 470px;
+  }
+
+  .tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile + .tile {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .side-card {
+    padding: 14px 11px 4px;
+  }
+
+  .side-card :is(h3, h4) {
+    margin-left: 5px;
+  }
+
+  thead th,
+  tbody th,
+  tbody td {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  /* Headers wrap so all four columns fit a phone without scrolling. */
+  thead th {
+    font-size: 0.6875rem;
+    vertical-align: bottom;
+    white-space: normal;
+  }
+
+  thead th.wrap {
+    min-width: 0;
+  }
+  .xray-head h2 {
+    font-size: 2.25rem;
+  }
+
+  .xray-title {
+    font-size: 1.5rem;
+  }
+
+  .topbar nav {
+    white-space: nowrap;
+  }
+
+  /* The bar goes under its own label and figures. */
+  .split-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 6px 14px;
+  }
+
+  .split-bar {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

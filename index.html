@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101010" />
+    <meta name="description" content="Live slippage for large orders in tokenized stocks and major crypto on Solana, from Jupiter quotes. Unofficial, not affiliated with JTX." />
+    <link rel="preconnect" href="https://lite-api.jup.ag" crossorigin />
+    <link rel="dns-prefetch" href="https://api.kraken.com" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2" />
+    <script>
+      // Before anything paints: the stored theme, a mark when the link is to another token than the
+      // one built into this page, and an early start on the saved numbers (picked up in src/saved.ts).
+      try {
+        if (localStorage.getItem('slipsheet-theme') === 'light') document.documentElement.dataset.theme = 'light'
+      } catch {}
+      if (location.hash && location.hash !== '#SPYx') document.documentElement.classList.add('other-token')
+      window.early = {}
+      for (const name of ['latest.json', 'closes.json']) {
+        window.early[name] = fetch('%VITE_DATA_URL%' + name, { cache: 'no-cache', signal: AbortSignal.timeout(4000) })
+        window.early[name].catch(() => {})
+      }
+    </script>
+    <title>Slipsheet: tokenized stock and crypto slippage</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
