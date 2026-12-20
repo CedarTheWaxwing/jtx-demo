@@ -85,14 +85,11 @@ declare global {
   }
 }
 
-/** The copy built into the site. */
-const BUILT_IN = './data/'
-/** How long GitHub gets to answer before the built-in copy is used. */
-const PATIENCE_MS = 4_000
-
-async function read<T>(request: Promise<Response>): Promise<T | null> {
+async function getJson<T>(path: string): Promise<T | null> {
   try {
-    const r = await request
+    const early = window.early?.[path]
+    if (early) delete window.early![path]
+    const r = await (early ?? fetch(`./data/${path}`, { cache: 'no-cache' }))
     // A static host may answer a missing file with its HTML page, which fails to parse.
     return r.ok ? ((await r.json()) as T) : null
   } catch {
@@ -100,23 +97,12 @@ async function read<T>(request: Promise<Response>): Promise<T | null> {
   }
 }
 
-const getBuiltIn = <T>(path: string) => read<T>(fetch(BUILT_IN + path, { cache: 'no-cache' }))
-
-/** A file the scheduled job saves: the newest copy from VITE_DATA_URL, else the built-in one. */
-async function getJson<T>(path: string): Promise<T | null> {
-  const from = import.meta.env.VITE_DATA_URL
-  const early = window.early?.[path]
-  if (early) delete window.early![path]
-  const newest = await read<T>(early ?? fetch(from + path, { cache: 'no-cache', signal: AbortSignal.timeout(PATIENCE_MS) }))
-  return newest ?? (from === BUILT_IN ? null : getBuiltIn<T>(path))
-}
-
 export const fetchCloses = () => getJson<Closes>('closes.json')
 /** Trades saved for the fill X-ray (scripts/fills.ts). */
-export const fetchExamples = () => getBuiltIn<Example[]>('fills.json')
+export const fetchExamples = () => getJson<Example[]>('fills.json')
 export const fetchLatest = () => getJson<Latest>('latest.json')
 
-/** New runs are saved about hourly, so a file is good for a while. */
+/** New runs are saved about every 2 hours, so a file is good for a while. */
 const HISTORY_MS = 15 * 60_000
 const histories = new Map<string, { until: number; file: Promise<History | null> }>()
 

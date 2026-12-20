@@ -26,7 +26,7 @@ npm run fills      # save the example trades for the fill X-ray again
 | Fill X-ray trades | Solana, through publicnode or your own node | The browser |
 | Fill X-ray market price | Binance one-second prices | The browser |
 | RFQ quote | Backpack `stockIndicativeQuote` (public, no CORS) | Scheduled job |
-| History | Jupiter and Backpack, about hourly, kept 30 days | Scheduled job |
+| History | Jupiter and Backpack, about every 2 hours, kept 30 days | Scheduled job |
 
 - **Slippage** compares each size with a $1k quote on the same side.
 - **"Fills only $X"** is the part of an order Jupiter's route could fill. It is not the most you can trade: a smaller order quoted alone can fill more.
@@ -55,10 +55,10 @@ npm run fills      # save the example trades for the fill X-ray again
 
 Build command `npm run build`, output `dist`, environment variable `NODE_VERSION` = `22`.
 
-New data needs no build. Set `VITE_DATA_URL` in [`.env.production`](.env.production) to the public repository's raw address, and the page reads the hourly files from there. GitHub caches them for 5 minutes. If it doesn't answer within 4 seconds, the page uses the copy from the last build. The scheduled job marks its commits `[CF-Pages-Skip]`, apart from about one a day that renews that copy.
+Cloudflare builds on each commit to main, including the ones the scheduled job makes with new data: about 360 builds a month of the free plan's 500. The repository can be private.
 
 ## Scheduled job
 
-[`.github/workflows/snapshot.yml`](.github/workflows/snapshot.yml) commits `public/data` to main every hour and needs no secrets. To also publish to GitHub Pages, set Pages to deploy from GitHub Actions and add the repository variable `DEPLOY_PAGES` with the value `true`.
+[`.github/workflows/snapshot.yml`](.github/workflows/snapshot.yml) commits `public/data` to main every 2 hours and needs no secrets. To also publish to GitHub Pages, set Pages to deploy from GitHub Actions and add the repository variable `DEPLOY_PAGES` with the value `true`.
 
 To add a stock or coin, add it to [`src/tokens.ts`](src/tokens.ts) with its mint address from Jupiter's verified list, then run `npm run snapshot`.

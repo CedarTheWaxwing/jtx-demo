@@ -8,7 +8,7 @@ import { useWidth } from './useWidth'
 const H = 300
 const PAD = { top: 24, right: 20, bottom: 36, left: 60 }
 const HOUR = 3_600_000
-/** Runs are hourly but GitHub starts some late. A longer hole than this is drawn as a break, not a line. */
+/** Runs are every 2 hours but GitHub starts some late. A longer hole than this is drawn as a break, not a line. */
 const BREAK_MS = 6 * HOUR
 
 function niceStep(range: number): number {
@@ -179,7 +179,7 @@ function Chart({ pts, size }: { pts: Point[]; size: number }) {
         )}
       </div>
       <figcaption>
-        Saved about hourly, kept 30 days. Hollow dots are partial fills, with slippage on the filled part only.
+        Saved about every 2 hours, kept 30 days. Hollow dots are partial fills, with slippage on the filled part only.
       </figcaption>
     </figure>
   )

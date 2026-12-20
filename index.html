@@ -19,7 +19,7 @@
       if (location.hash && location.hash !== '#SPYx') document.documentElement.classList.add('other-token')
       window.early = {}
       for (const name of ['latest.json', 'closes.json']) {
-        window.early[name] = fetch('%VITE_DATA_URL%' + name, { cache: 'no-cache', signal: AbortSignal.timeout(4000) })
+        window.early[name] = fetch('./data/' + name, { cache: 'no-cache' })
         window.early[name].catch(() => {})
       }
     </script>
