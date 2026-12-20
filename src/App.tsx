@@ -32,6 +32,9 @@ const GROUPS: { label: string; tokens: Token[] }[] = [
 
 const THEME_OPTIONS = THEMES.map((t) => [t.id, t.label] as const)
 
+/** The bar can be used from far down a page, and the next one should start at its top. */
+const toTop = () => scrollTo(0, 0)
+
 export default function App({ latest, closes: early }: { latest: Latest; closes: Closes | null | undefined }) {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const [token, setToken] = useState<Token>(tokenFromHash)
@@ -59,14 +62,14 @@ export default function App({ latest, closes: early }: { latest: Latest; closes:
   return (
     <>
       <header className="topbar">
-        <h1>Slipsheet</h1>
+        <h1>Demo</h1>
         <nav aria-label="Markets">
           {GROUPS.map((g) => (
-            <a key={g.label} href={`#${g.tokens[0].symbol}`} aria-current={trade === undefined && g === group ? 'true' : undefined}>
+            <a key={g.label} href={`#${g.tokens[0].symbol}`} onClick={toTop} aria-current={trade === undefined && g === group ? 'true' : undefined}>
               {g.label}
             </a>
           ))}
-          <a href="#xray" aria-current={trade !== undefined ? 'true' : undefined}>
+          <a href="#xray" onClick={toTop} aria-current={trade !== undefined ? 'true' : undefined}>
             X-ray
           </a>
         </nav>

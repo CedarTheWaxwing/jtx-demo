@@ -1,4 +1,4 @@
-import { memo, useMemo, useState } from 'react'
+import { memo, useEffect, useMemo, useState } from 'react'
 import { bps, dayTime, shortDate, shortTime, usd } from './format'
 import type { History, SavedFill } from './saved'
 import { SIZES, type Side } from './slippage'
@@ -105,11 +105,20 @@ const Lines = memo(function Lines({ pts, x, y }: { pts: Point[]; x: (at: number)
 function Chart({ pts, size }: { pts: Point[]; size: number }) {
   const [ref, W] = useWidth<HTMLElement>(1000)
   const [hover, setHover] = useState<number | null>(null)
+  // After a tap the tooltip stays until the next tap somewhere else.
+  useEffect(() => {
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.querySelector('svg')?.contains(e.target as Node)) setHover(null)
+    }
+    document.addEventListener('pointerdown', away)
+    return () => document.removeEventListener('pointerdown', away)
+  }, [ref])
   const plot = useMemo(() => scales(pts, W), [pts, W])
   if (!plot) return <p className="note">No {usd(size)} quote in the saved runs.</p>
   const { step, ticks, t0, t1, x, y } = plot
-  const labels = W < 500 ? 3 : 5
   const timeLabel = t1 - t0 < 48 * HOUR ? (t1 - t0 < 12 * HOUR ? shortTime : dayTime) : shortDate
+  // A date with a time is wide: only two fit on a phone.
+  const labels = W >= 500 ? 5 : timeLabel === dayTime ? 2 : 3
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -130,57 +139,74 @@ function Chart({ pts, size }: { pts: Point[]; size: number }) {
         <span className="key key-buy" /> buy
         <span className="key key-sell" /> sell
       </div>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        role="img"
-        aria-label={`Slippage for ${usd(size)} orders, ${dayTime(t0)} to ${dayTime(t1)}. Latest: buy ${words(latest.buy)}, sell ${words(latest.sell)}.`}
-        onPointerMove={onMove}
-        onPointerDown={onMove}
-        onPointerLeave={() => setHover(null)}
-      >
-        {ticks.map((t) => (
-          <g key={t} className="appear">
-            <line className={t === 0 ? 'zero' : 'grid'} x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} />
-            <text className="tick" x={PAD.left - 10} y={y(t)} textAnchor="end" dominantBaseline="middle">
-              {step < 1 ? bps(t) : bps(t).replace('.0', '')}
-            </text>
-          </g>
-        ))}
-        <text className="tick" x={PAD.left - 10} y={PAD.top - 12} textAnchor="end">
-          bps
-        </text>
-        {h && <line className="hover-line" x1={x(h.at)} x2={x(h.at)} y1={PAD.top} y2={H - PAD.bottom} />}
-        <Lines pts={pts} x={x} y={y} />
-        {h &&
-          (['sell', 'buy'] as const).map((side) => {
-            const v = value(h[side])
-            return (
-              v !== null && (
-                <g key={side} className={`series-${side}`}>
-                  <circle className={partial(h[side]) ? 'partial' : undefined} cx={x(h.at)} cy={y(v)} r={5} />
-                </g>
+      <div className="plot">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          role="img"
+          aria-label={`Slippage for ${usd(size)} orders, ${dayTime(t0)} to ${dayTime(t1)}. Latest: buy ${words(latest.buy)}, sell ${words(latest.sell)}.`}
+          onPointerMove={onMove}
+          onPointerDown={onMove}
+          onPointerLeave={(e) => e.pointerType !== 'touch' && setHover(null)}
+        >
+          {ticks.map((t) => (
+            <g key={t} className="appear">
+              <line className={t === 0 ? 'zero' : 'grid'} x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} />
+              <text className="tick" x={PAD.left - 10} y={y(t)} textAnchor="end" dominantBaseline="middle">
+                {step < 1 ? bps(t) : bps(t).replace('.0', '')}
+              </text>
+            </g>
+          ))}
+          <text className="tick" x={PAD.left - 10} y={PAD.top - 12} textAnchor="end">
+            bps
+          </text>
+          {h && <line className="hover-line" x1={x(h.at)} x2={x(h.at)} y1={PAD.top} y2={H - PAD.bottom} />}
+          <Lines pts={pts} x={x} y={y} />
+          {h &&
+            (['sell', 'buy'] as const).map((side) => {
+              const v = value(h[side])
+              return (
+                v !== null && (
+                  <g key={side} className={`series-${side}`}>
+                    <circle className={partial(h[side]) ? 'partial' : undefined} cx={x(h.at)} cy={y(v)} r={5} />
+                  </g>
+                )
               )
+            })}
+          {Array.from({ length: labels }, (_, i) => {
+            const at = t0 + ((t1 - t0) * i) / (labels - 1)
+            return (
+              <text key={i} className="tick" x={x(at)} y={H - 10} textAnchor={i === 0 ? 'start' : i === labels - 1 ? 'end' : 'middle'}>
+                {timeLabel(at)}
+              </text>
             )
           })}
-        {Array.from({ length: labels }, (_, i) => {
-          const at = t0 + ((t1 - t0) * i) / (labels - 1)
-          return (
-            <text key={i} className="tick" x={x(at)} y={H - 10} textAnchor={i === 0 ? 'start' : i === labels - 1 ? 'end' : 'middle'}>
-              {timeLabel(at)}
-            </text>
-          )
-        })}
-      </svg>
-      <div className="trend-readout">
-        {h && (
-          <>
-            <strong>{dayTime(h.at)}</strong> Buy <b>{words(h.buy)}</b>. Sell <b>{words(h.sell)}</b>.
-          </>
-        )}
+        </svg>
+        {h && <Tip point={h} x={x(h.at)} y={y} W={W} />}
       </div>
       <figcaption>
         Saved about every 2 hours, kept 30 days. Hollow dots are partial fills, with slippage on the filled part only.
       </figcaption>
     </figure>
+  )
+}
+
+/** The hovered run's figures, beside its dots: on the right, or on the left past the middle. */
+function Tip({ point, x, y, W }: { point: Point; x: number; y: (v: number) => number; W: number }) {
+  const sides = (['buy', 'sell'] as const).map((side) => ({ side, fill: point[side] }))
+  const heights = sides.map((s) => value(s.fill)).filter((v) => v !== null).map(y)
+  const middle = heights.length ? (Math.min(...heights) + Math.max(...heights)) / 2 : H / 2
+  const left = x > W / 2
+  return (
+    <div className={left ? 'tip left' : 'tip'} style={{ '--x': `${x}px`, '--y': `${Math.min(Math.max(middle, 64), H - 80)}px` } as React.CSSProperties}>
+      <span className="tip-time">{dayTime(point.at)}</span>
+      {sides.map(({ side, fill }) => (
+        <span key={side} className="tip-row">
+          <i className={`key key-${side}`} />
+          {side === 'buy' ? 'Buy' : 'Sell'}
+          <b>{'bps' in fill ? `${bps(fill.bps)} bps` : fill.none.toLowerCase()}</b>
+          {'fills' in fill && fill.fills !== undefined && <small>fills only {usd(fill.fills)}</small>}
+        </span>
+      ))}
+    </div>
   )
 }

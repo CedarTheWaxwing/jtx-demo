@@ -77,6 +77,8 @@
 /* Keeps the scroll bar's space on short pages too, so nothing moves sideways when it comes and goes. */
 html {
   scrollbar-gutter: stable;
+  /* Keeps a focused control clear of the fixed top bar. */
+  scroll-padding-top: 70px;
 }
 
 body {
@@ -99,6 +101,10 @@ h4 {
 
 /* Full-width bar over a column framed by hairlines. */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--paper);
   display: flex;
   align-items: center;
   gap: 24px;
@@ -621,7 +627,7 @@ thead th.wrap {
 
 /* History chart. Its room is kept while the file loads. */
 .curve.room {
-  min-height: 428px;
+  min-height: 353px;
 }
 
 .curve {
@@ -716,15 +722,60 @@ thead th.wrap {
   border-top: 2px dashed var(--bad);
 }
 
-.trend-readout {
-  min-height: 1.5em;
-  margin: 6px 4px 0;
-  font-size: 0.875rem;
+.plot {
+  position: relative;
 }
 
-.trend-readout b {
-  font-family: var(--mono);
-  font-weight: 600;
+.tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  gap: 5px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  background: var(--chip);
+  font-size: 0.8125rem;
+  color: var(--soft);
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(calc(var(--x) + 14px), calc(var(--y) - 50%));
+  /* Glides from point to point, and fades in where it first appears. */
+  transition: transform 0.18s var(--ease);
+  animation: appear 0.15s;
+}
+
+.tip.left {
+  transform: translate(calc(var(--x) - 100% - 14px), calc(var(--y) - 50%));
+}
+
+.tip-time {
+  font: 0.75rem var(--mono);
+  color: var(--muted);
+}
+
+.tip-row {
+  display: grid;
+  grid-template-columns: 16px 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.tip-row .key {
+  margin: 0;
+}
+
+.tip-row b {
+  padding-left: 14px;
+  font: 600 0.8125rem var(--mono);
+  color: var(--ink);
+  text-align: right;
+}
+
+.tip-row small {
+  grid-column: 2 / -1;
+  font-size: 0.75rem;
+  text-align: right;
 }
 
 .curve figcaption {
@@ -1004,24 +1055,6 @@ thead th.wrap {
   fill: var(--good);
 }
 
-.curve .fill-ring {
-  fill: none;
-  stroke: var(--good);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ring 1.4s var(--ease) 0.6s 2 both;
-}
-
-@keyframes ring {
-  from {
-    opacity: 0.9;
-  }
-  to {
-    opacity: 0;
-    transform: scale(4);
-  }
-}
-
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -1237,7 +1270,7 @@ thead th.wrap {
   }
 
   .curve.room {
-    min-height: 470px;
+    min-height: 373px;
   }
 
   .tiles {

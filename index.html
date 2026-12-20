@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- No tab icon. Without this line browsers ask for /favicon.ico. -->
+    <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101010" />
     <meta name="description" content="Live slippage for large orders in tokenized stocks and major crypto on Solana, from Jupiter quotes. Unofficial, not affiliated with JTX." />
@@ -14,7 +15,7 @@
       // Before anything paints: the stored theme, a mark when the link is to another token than the
       // one built into this page, and an early start on the saved numbers (picked up in src/saved.ts).
       try {
-        if (localStorage.getItem('slipsheet-theme') === 'light') document.documentElement.dataset.theme = 'light'
+        if (localStorage.getItem('demo-theme') === 'light') document.documentElement.dataset.theme = 'light'
       } catch {}
       if (location.hash && location.hash !== '#SPYx') document.documentElement.classList.add('other-token')
       window.early = {}
@@ -23,7 +24,7 @@
         window.early[name].catch(() => {})
       }
     </script>
-    <title>Slipsheet: tokenized stock and crypto slippage</title>
+    <title>Demo: tokenized stock and crypto slippage</title>
   </head>
   <body>
     <div id="root"></div>

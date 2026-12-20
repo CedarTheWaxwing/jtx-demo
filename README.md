@@ -1,4 +1,4 @@
-# Slipsheet
+# Demo
 
 Live slippage for large orders in tokenized stocks and major crypto (bitcoin, SOL, HYPE, ether) on Solana. A static React, TypeScript and Vite site with no backend.
 

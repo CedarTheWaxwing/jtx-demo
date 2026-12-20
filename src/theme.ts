@@ -5,7 +5,7 @@ export const THEMES: { id: Theme; label: string }[] = [
   { id: 'light', label: 'Light' },
 ]
 
-const KEY = 'slipsheet-theme'
+const KEY = 'demo-theme'
 
 /** The stored choice, or dark when there is none. */
 export function initialTheme(): Theme {

@@ -8,7 +8,7 @@ export const REFRESH_MS = 30_000
 /** Older quotes than this aren't worth showing while new ones load. */
 const USABLE_MS = 86_400_000
 
-const KEY = 'slipsheet-quotes'
+const KEY = 'demo-quotes'
 
 /** The last full set this browser quoted for each token, kept between visits. */
 const recent: Record<string, Snapshot | undefined> = readRecent()

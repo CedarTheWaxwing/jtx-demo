@@ -7,7 +7,7 @@ import { fetchExamples } from './saved'
 import { useWidth } from './useWidth'
 import { findSignature, PUBLIC_NODE, xray, type Example, type Xray } from './xray'
 
-const NODE_KEY = 'slipsheet-node'
+const NODE_KEY = 'demo-node'
 
 /** Kept for this tab only, because a node address often has a private key in it. */
 function storedNode(): string {
@@ -371,7 +371,6 @@ function PriceChart({ fill, p, market, pair }: { fill: Fill; p: Priced; market: 
         <g className="lines series-market">
           <path d={line} />
         </g>
-        <circle className="fill-ring" cx={x(fill.at)} cy={y(p.price)} r={6} />
         <circle className="fill-dot" cx={x(fill.at)} cy={y(p.price)} r={6} />
         <text className="tick" x={PAD.left} y={H - 10}>
           −60s
