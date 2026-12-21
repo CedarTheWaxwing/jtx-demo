@@ -180,7 +180,7 @@ h4 {
   margin: 0;
 }
 
-/* A way in to the X-ray from the market pages, under the intro. */
+/* A way in to Fills from the market pages, under the intro. */
 .xray-promo {
   display: flex;
   align-items: center;
@@ -865,7 +865,7 @@ thead th.wrap {
   font-weight: 600;
 }
 
-/* Fill X-ray. */
+/* Fills: one JTX trade, read from the chain. */
 .xray {
   min-height: 80vh;
 }
@@ -1239,8 +1239,8 @@ thead th.wrap {
   }
 }
 
-/* The built page holds one token. For a link to another, its place is kept empty until the script runs. */
-.other-token :is(main, .topbar nav) {
+/* The built page holds Fills. For a link to another page, its place is kept empty until the script runs. */
+.other-page :is(main, .topbar nav, .intro p:first-child) {
   visibility: hidden;
 }
 

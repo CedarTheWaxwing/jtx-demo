@@ -53,25 +53,26 @@ function useXray(signature: string | null, node: string, examples: Example[] | n
   }
 }
 
-export default function XrayPage({ signature: linked }: { signature: string | null }) {
-  const [examples, setExamples] = useState<Example[] | null>()
+/** `saved` is the example trades when they are already here: always in the built page, so it is drawn complete. */
+export default function XrayPage({ signature: linked, saved }: { signature: string | null; saved?: Example[] | null }) {
+  const [examples, setExamples] = useState<Example[] | null | undefined>(saved)
   const [node, setNode] = useState(storedNode)
   useEffect(() => {
-    fetchExamples().then(setExamples)
-  }, [])
+    if (saved === undefined) fetchExamples().then(setExamples)
+  }, [saved])
   const signature = linked ?? examples?.[0]?.fill.signature ?? null
   const { shown, error, loading } = useXray(signature, node || PUBLIC_NODE, examples)
   return (
     <main className="xray">
       <div className="xray-head">
-        <h2>Fill X-ray</h2>
+        <h2>Fills</h2>
         <p>Paste a JTX trade to see what it really cost: the price, the fee and the market that second.</p>
         <Search key={linked} linked={linked} />
         {examples && (
           <nav className="examples" aria-label="Example trades">
             <span>Real trades:</span>
             {examples.map((e) => (
-              <a key={e.label} href={`#xray/${e.fill.signature}`} aria-current={e.fill.signature === signature ? 'true' : undefined}>
+              <a key={e.label} href={`#fills/${e.fill.signature}`} aria-current={e.fill.signature === signature ? 'true' : undefined}>
                 {e.label}
               </a>
             ))}
@@ -110,7 +111,7 @@ function Search({ linked }: { linked: string | null }) {
         e.preventDefault()
         const signature = findSignature(text)
         setBad(!signature)
-        if (signature) location.hash = `xray/${signature}`
+        if (signature) location.hash = `fills/${signature}`
       }}
     >
       <input
@@ -129,7 +130,7 @@ function Search({ linked }: { linked: string | null }) {
         autoCapitalize="off"
       />
       <button type="submit" className="primary">
-        X-ray
+        Look up
       </button>
       {bad && (
         <p id="xray-bad" className="bad" role="alert">

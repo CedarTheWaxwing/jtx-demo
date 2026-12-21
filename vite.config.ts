@@ -6,8 +6,8 @@ const savedJson = (name: string): Promise<unknown> =>
   readFile(new URL(`public/data/${name}`, import.meta.url), 'utf8').then(JSON.parse, () => undefined)
 
 /**
- * Makes the built index.html complete on its own: styles inlined and the first token's page already
- * rendered with the last saved numbers, so it paints before any script has loaded.
+ * Makes the built index.html complete on its own: styles inlined and the page the site opens on, the
+ * Fills page with the first saved trade, already rendered, so it paints before any script has loaded.
  */
 function prerender(): Plugin {
   return {
@@ -34,8 +34,8 @@ function prerender(): Plugin {
           server: { middlewareMode: true, hmr: false, watch: null },
         })
         try {
-          const { render } = (await server.ssrLoadModule('/src/prerender.tsx')) as { render: (latest: unknown, closes: unknown) => string }
-          const body = render((await savedJson('latest.json')) ?? {}, await savedJson('closes.json'))
+          const { render } = (await server.ssrLoadModule('/src/prerender.tsx')) as { render: (latest: unknown, closes: unknown, examples: unknown) => Promise<string> }
+          const body = await render((await savedJson('latest.json')) ?? {}, await savedJson('closes.json'), await savedJson('fills.json'))
           return html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`)
         } finally {
           await server.close()

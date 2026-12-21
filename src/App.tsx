@@ -1,15 +1,16 @@
-import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { createElement, lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CloseGap } from './CloseGap'
 import { bps, quoteTime } from './format'
 import { HistorySection } from './HistoryChart'
 import { KrakenSections } from './KrakenSections'
-import { loadXray } from './loadXray'
+import { loadedXray, loadXray } from './loadXray'
 import type { Snapshot } from './load'
 import { Num } from './Num'
 import { RfqSection } from './RfqSection'
 import { isThin, THIN_BPS } from './slippage'
 import { fetchCloses, fetchHistory, type Closes, type History, type Latest } from './saved'
+import type { Example } from './xray'
 import { SlippageTable } from './SlippageTable'
 import { CRYPTO, STOCKS, TOKENS, type Stock, type Token } from './tokens'
 import { Switch } from './Switch'
@@ -21,10 +22,14 @@ const tokenFromHash = (): Token => TOKENS.find((s) => `#${s.symbol}` === globalT
 
 const XrayPage = lazy(loadXray)
 
-/** The trade named in the address: a signature, null for the page without one, undefined for other pages. */
+/**
+ * The trade named in the address: a signature, null for the Fills page without one, undefined for the market pages.
+ * The site opens on Fills, so no address at all is Fills too. #xray was its old name, and old links still work.
+ */
 function tradeFromHash(): string | null | undefined {
   const [page, signature] = (globalThis.location?.hash ?? '').slice(1).split('/')
-  return page === 'xray' ? signature || null : undefined
+  if (page === '') return null
+  return page === 'fills' || page === 'xray' ? signature || null : undefined
 }
 
 const GROUPS: { label: string; tokens: Token[] }[] = [
@@ -34,10 +39,23 @@ const GROUPS: { label: string; tokens: Token[] }[] = [
 
 const THEME_OPTIONS = THEMES.map((t) => [t.id, t.label] as const)
 
+/** Drawn at once when its code is already here, as it is on the page the site opens on. */
+function Xray({ signature, examples }: { signature: string | null; examples: Example[] | null | undefined }) {
+  // Decided once per visit: switching from one to the other later would start the page over.
+  const [ready] = useState(() => loadedXray() !== undefined)
+  const props = { signature, saved: examples }
+  if (ready) return createElement(loadedXray()!, props)
+  return (
+    <Suspense fallback={<main className="xray" />}>
+      <XrayPage {...props} />
+    </Suspense>
+  )
+}
+
 /** The bar can be used from far down a page, and the next one should start at its top. */
 const toTop = () => scrollTo(0, 0)
 
-export default function App({ latest, closes: early }: { latest: Latest; closes: Closes | null | undefined }) {
+export default function App({ latest, closes: early, examples }: { latest: Latest; closes: Closes | null | undefined; examples?: Example[] | null }) {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const [token, setToken] = useState<Token>(tokenFromHash)
   const [trade, setTrade] = useState(tradeFromHash)
@@ -57,7 +75,7 @@ export default function App({ latest, closes: early }: { latest: Latest; closes:
     if (!early) fetchCloses().then(setCloses)
   }, [early])
   // The page that was built in has been replaced by the right one.
-  useLayoutEffect(() => document.documentElement.classList.remove('other-token'), [])
+  useLayoutEffect(() => document.documentElement.classList.remove('other-page'), [])
 
   const group = GROUPS.find((g) => g.tokens.includes(token)) ?? GROUPS[0]
   const options = useMemo(() => group.tokens.map((t) => [t.symbol, t.symbol] as const), [group])
@@ -65,15 +83,15 @@ export default function App({ latest, closes: early }: { latest: Latest; closes:
     <>
       <header className="topbar">
         <h1>Demo</h1>
-        <nav aria-label="Markets">
+        <nav aria-label="Pages">
+          <a href="#fills" onClick={toTop} aria-current={trade !== undefined ? 'true' : undefined}>
+            Fills
+          </a>
           {GROUPS.map((g) => (
             <a key={g.label} href={`#${g.tokens[0].symbol}`} onClick={toTop} aria-current={trade === undefined && g === group ? 'true' : undefined}>
               {g.label}
             </a>
           ))}
-          <a href="#xray" onClick={toTop} aria-current={trade !== undefined ? 'true' : undefined}>
-            X-ray
-          </a>
         </nav>
         <Switch
           label="Color theme"
@@ -100,8 +118,8 @@ export default function App({ latest, closes: early }: { latest: Latest; closes:
           <p className="disclaimer">Unofficial, not affiliated with JTX</p>
         </div>
         {trade === undefined && (
-          <a className="xray-promo" href="#xray" onClick={toTop} onPointerEnter={loadXray}>
-            <span className="xray-promo-label">Fill X-ray</span>
+          <a className="xray-promo" href="#fills" onClick={toTop} onPointerEnter={loadXray}>
+            <span className="xray-promo-label">Fills</span>
             <span className="xray-promo-text">Paste a JTX trade and see what it really cost: price, fee and the market that second.</span>
             <span className="xray-promo-go" aria-hidden="true">
               →
@@ -109,9 +127,7 @@ export default function App({ latest, closes: early }: { latest: Latest; closes:
           </a>
         )}
         {trade !== undefined ? (
-          <Suspense fallback={<main className="xray" />}>
-            <XrayPage signature={trade} />
-          </Suspense>
+          <Xray signature={trade} examples={examples} />
         ) : (
           <>
             <main>

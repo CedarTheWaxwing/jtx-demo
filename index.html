@@ -6,25 +6,26 @@
     <link rel="icon" href="data:," />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#101010" />
-    <meta name="description" content="Live slippage for large orders in tokenized stocks and major crypto on Solana, from Jupiter quotes. Unofficial, not affiliated with JTX." />
+    <meta name="description" content="What a JTX trade really cost, read from the public record, and live slippage for large orders in tokenized stocks and crypto on Solana. Unofficial, not affiliated with JTX." />
     <link rel="preconnect" href="https://lite-api.jup.ag" crossorigin />
     <link rel="dns-prefetch" href="https://api.kraken.com" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2" />
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2" />
     <script>
-      // Before anything paints: the stored theme, a mark when the link is to another token than the
-      // one built into this page, and an early start on the saved numbers (picked up in src/saved.ts).
+      // Before anything paints: the stored theme, a mark when the link is to another page than the
+      // Fills page built into this one, and an early start on the saved numbers (picked up in src/saved.ts).
       try {
         if (localStorage.getItem('demo-theme') === 'light') document.documentElement.dataset.theme = 'light'
       } catch {}
-      if (location.hash && location.hash !== '#SPYx') document.documentElement.classList.add('other-token')
+      var home = location.hash.length < 2 || location.hash === '#fills' || location.hash === '#xray'
+      if (!home) document.documentElement.classList.add('other-page')
       window.early = {}
-      for (const name of location.hash.startsWith('#xray') ? ['latest.json', 'closes.json', 'fills.json'] : ['latest.json', 'closes.json']) {
+      for (const name of home || /^#(fills|xray)\//.test(location.hash) ? ['fills.json', 'latest.json', 'closes.json'] : ['latest.json', 'closes.json']) {
         window.early[name] = fetch('./data/' + name, { cache: 'no-cache' })
         window.early[name].catch(() => {})
       }
     </script>
-    <title>Demo: tokenized stock and crypto slippage</title>
+    <title>Demo: JTX fills and slippage</title>
   </head>
   <body>
     <div id="root"></div>

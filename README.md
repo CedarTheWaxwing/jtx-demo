@@ -12,7 +12,7 @@ npm run dev        # http://localhost:5174
 npm test
 npm run build      # static site in dist/
 npm run snapshot   # save closes and one history point now
-npm run fills      # save the example trades for the fill X-ray again
+npm run fills      # save the example trades for the Fills page again
 ```
 
 ## Where the numbers come from
@@ -23,8 +23,8 @@ npm run fills      # save the example trades for the fill X-ray again
 | Share ratio | Jupiter `price/v3`, else the saved on-chain multiplier | The browser, scheduled job |
 | Stock closes | Yahoo Finance chart endpoint (undocumented, no CORS) | Scheduled job |
 | Crypto comparison | Kraken public order book, best 500 prices a side | The browser |
-| Fill X-ray trades | Solana, through publicnode or your own node | The browser |
-| Fill X-ray market price | Binance one-second prices | The browser |
+| Fills: trades | Solana, through publicnode or your own node | The browser |
+| Fills: market price | Binance one-second prices | The browser |
 | RFQ quote | Backpack `stockIndicativeQuote` (public, no CORS) | Scheduled job |
 | History | Jupiter and Backpack, about every 2 hours, kept 30 days | Scheduled job |
 
@@ -34,9 +34,9 @@ npm run fills      # save the example trades for the fill X-ray again
 - **Crypto** has no daily close, so the page shows the gap to Kraken's live price and Kraken's slippage for the same order. Kraken's fees are left out. Bitcoin is cbBTC and ether is the Portal token.
 - **RFQ**: only Backpack has a public quote source. Ondo's needs an API key and JTX has no public quote API that we found (checked 2026-12-19).
 
-## Fill X-ray
+## Fills
 
-`#xray/<signature>` shows what one JTX trade cost: price, JTX fee, market price that second, router, or why it failed.
+`#fills/<signature>` shows what one JTX trade cost: price, JTX fee, market price that second, router, or why it failed.
 
 - **Which trades are JTX's**: JTX takes its fee into an account whose address is worked out from the trader's wallet (seed `fee-user`). [`src/fill.ts`](src/fill.ts) looks for that account.
 - **Cost** is dollars moved divided by tokens moved, against the middle Binance price within 2 seconds, or up to 30 when nobody traded. It works for SOL, cbBTC, ETH and HYPE against USDC or USDT. A few bps on one trade can be noise.
@@ -46,7 +46,7 @@ npm run fills      # save the example trades for the fill X-ray again
 
 ## Loading
 
-- The build renders the SPYx page into `index.html` with the last saved numbers and inlines the styles, so it paints before the script loads (see `prerender` in [`vite.config.ts`](vite.config.ts)).
+- The site opens on Fills. The build renders it into `index.html` with the first saved trade and inlines the styles, so it paints whole before the script loads (see `prerender` in [`vite.config.ts`](vite.config.ts)). Links to a market page keep that space empty until the script draws them, a fraction of a second.
 - Each token shows its last quotes, dimmed and with their time, until live ones arrive. They come from this browser's last visit or from `public/data/latest.json`, whichever is newer, and are dropped after a day.
 - Live quotes go out 40 ms apart, capped at 60 requests in 10 seconds. Jupiter allows about 100.
 - Fonts are served with the site.

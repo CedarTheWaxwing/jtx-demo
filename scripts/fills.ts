@@ -1,4 +1,4 @@
-/** Saves the example trades for the fill X-ray to public/data/fills.json. Run by hand: npm run fills */
+/** Saves the example trades for the Fills page to public/data/fills.json. Run by hand: npm run fills */
 import { writeFile } from 'node:fs/promises'
 import { xray, type Example } from '../src/xray.ts'
 

@@ -98,7 +98,7 @@ async function getJson<T>(path: string): Promise<T | null> {
 }
 
 export const fetchCloses = () => getJson<Closes>('closes.json')
-/** Trades saved for the fill X-ray (scripts/fills.ts). */
+/** Example trades saved for the Fills page (scripts/fills.ts). */
 export const fetchExamples = () => getJson<Example[]>('fills.json')
 export const fetchLatest = () => getJson<Latest>('latest.json')
 
