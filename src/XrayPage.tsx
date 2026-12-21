@@ -7,23 +7,12 @@ import { fetchExamples } from './saved'
 import { useWidth } from './useWidth'
 import { findSignature, PUBLIC_NODE, xray, type Example, type Xray } from './xray'
 
-const NODE_KEY = 'demo-node'
-
-/** Kept for this tab only, because a node address often has a private key in it. */
-function storedNode(): string {
-  try {
-    return sessionStorage.getItem(NODE_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-type Found = { signature: string; node: string } & ({ xray: Xray } | { error: string })
+type Found = { signature: string } & ({ xray: Xray } | { error: string })
 
 const done = new Map<string, Xray>()
 
 /** A trade by signature: from the saved examples or an earlier look when it can be, and read live otherwise. */
-function useXray(signature: string | null, node: string, examples: Example[] | null | undefined) {
+function useXray(signature: string | null, examples: Example[] | null | undefined) {
   const saved = examples?.find((e) => e.fill.signature === signature) ?? (signature ? done.get(signature) : undefined)
   const [found, setFound] = useState<Found | null>(null)
   const live = signature !== null && examples !== undefined && !saved
@@ -31,21 +20,21 @@ function useXray(signature: string | null, node: string, examples: Example[] | n
     if (!live) return
     const stop = new AbortController()
     const timeout = AbortSignal.timeout(20_000)
-    xray(signature, node, AbortSignal.any([stop.signal, timeout])).then(
+    xray(signature, PUBLIC_NODE, AbortSignal.any([stop.signal, timeout])).then(
       (x) => {
         // A missing market price is worth asking for again.
         if (!x.marketError) done.set(signature, x)
-        setFound({ signature, node, xray: x })
+        setFound({ signature, xray: x })
       },
       (e: unknown) => {
         if (stop.signal.aborted) return
-        setFound({ signature, node, error: timeout.aborted ? 'The Solana node took too long to answer' : e instanceof Error ? e.message : 'This transaction could not be read' })
+        setFound({ signature, error: timeout.aborted ? 'The Solana node took too long to answer' : e instanceof Error ? e.message : 'This transaction could not be read' })
       },
     )
     return () => stop.abort()
-  }, [live, signature, node])
+  }, [live, signature])
   if (saved) return { shown: saved, error: null, loading: false }
-  const current = found?.signature === signature && found.node === node ? found : null
+  const current = found?.signature === signature ? found : null
   return {
     shown: current && 'xray' in current ? current.xray : null,
     error: current && 'error' in current ? current.error : null,
@@ -56,12 +45,11 @@ function useXray(signature: string | null, node: string, examples: Example[] | n
 /** `saved` is the example trades when they are already here: always in the built page, so it is drawn complete. */
 export default function XrayPage({ signature: linked, saved }: { signature: string | null; saved?: Example[] | null }) {
   const [examples, setExamples] = useState<Example[] | null | undefined>(saved)
-  const [node, setNode] = useState(storedNode)
   useEffect(() => {
     if (saved === undefined) fetchExamples().then(setExamples)
   }, [saved])
   const signature = linked ?? examples?.[0]?.fill.signature ?? null
-  const { shown, error, loading } = useXray(signature, node || PUBLIC_NODE, examples)
+  const { shown, error, loading } = useXray(signature, examples)
   return (
     <main className="xray">
       <div className="xray-head">
@@ -78,17 +66,6 @@ export default function XrayPage({ signature: linked, saved }: { signature: stri
             ))}
           </nav>
         )}
-        <OwnNode
-          node={node}
-          onSave={(next) => {
-            try {
-              sessionStorage.setItem(NODE_KEY, next)
-            } catch {
-              /* private mode */
-            }
-            setNode(next)
-          }}
-        />
       </div>
       <div aria-live="polite">
         {error && <p className="error xray-error">{error}.</p>}
@@ -138,31 +115,6 @@ function Search({ linked }: { linked: string | null }) {
         </p>
       )}
     </form>
-  )
-}
-
-function OwnNode({ node, onSave }: { node: string; onSave: (node: string) => void }) {
-  const [text, setText] = useState(node)
-  return (
-    <details className="own-node">
-      <summary>{node ? 'Using your own Solana node' : 'Older than a day and a half?'}</summary>
-      <p>
-        The free node only keeps recent trades. Your own node's address reaches older ones. It stays in this tab and is only used to
-        ask that node for transactions.
-      </p>
-      <form
-        className="xray-search"
-        onSubmit={(e) => {
-          e.preventDefault()
-          onSave(text.trim())
-        }}
-      >
-        <input type="url" pattern="https://.*" title="An address starting with https://" value={text} onChange={(e) => setText(e.target.value)} aria-label="Solana node address" placeholder="https://…" spellCheck={false} autoComplete="off" />
-        <button type="submit" className="primary">
-          {text.trim() || !node ? 'Use' : 'Clear'}
-        </button>
-      </form>
-    </details>
   )
 }
 

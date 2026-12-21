@@ -23,7 +23,7 @@ npm run fills      # save the example trades for the Fills page again
 | Share ratio | Jupiter `price/v3`, else the saved on-chain multiplier | The browser, scheduled job |
 | Stock closes | Yahoo Finance chart endpoint (undocumented, no CORS) | Scheduled job |
 | Crypto comparison | Kraken public order book, best 500 prices a side | The browser |
-| Fills: trades | Solana, through publicnode or your own node | The browser |
+| Fills: trades | Solana, through publicnode | The browser |
 | Fills: market price | Binance one-second prices | The browser |
 | RFQ quote | Backpack `stockIndicativeQuote` (public, no CORS) | Scheduled job |
 | History | Jupiter and Backpack, about every 2 hours, kept 30 days | Scheduled job |
@@ -41,7 +41,7 @@ npm run fills      # save the example trades for the Fills page again
 - **Which trades are JTX's**: JTX takes its fee into an account whose address is worked out from the trader's wallet (seed `fee-user`). [`src/fill.ts`](src/fill.ts) looks for that account.
 - **Cost** is dollars moved divided by tokens moved, against the middle Binance price within 2 seconds, or up to 30 when nobody traded. It works for SOL, cbBTC, ETH and HYPE against USDC or USDT. A few bps on one trade can be noise.
 - **Not covered**: a market price for stocks, a limit order's fill price (it is in another transaction), and the quote the trader saw (it isn't public).
-- **Older trades**: the free node keeps about a day and a half. The page takes another node's address, kept in that tab only.
+- **Older trades**: the free node keeps about a day and a half, so older trades can't be read, apart from the saved examples.
 - The example trades are saved in `public/data/fills.json`, so they work without any live source.
 
 ## Loading

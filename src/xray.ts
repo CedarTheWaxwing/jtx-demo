@@ -42,7 +42,7 @@ export async function fetchTransaction(signature: string, node: string, signal: 
   if (!body.result?.meta) {
     throw new Error(
       node === PUBLIC_NODE
-        ? 'Not found. The free Solana node only keeps about the last day and a half. For an older trade, add your own node above'
+        ? 'Not found. The free Solana node only keeps about the last day and a half of trades'
         : 'Your Solana node has no transaction with this signature',
     )
   }

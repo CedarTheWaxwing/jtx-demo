@@ -950,22 +950,6 @@ thead th.wrap {
   background: var(--chip-on);
 }
 
-.own-node {
-  margin-top: 14px;
-  max-width: 720px;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-
-.own-node summary {
-  width: fit-content;
-  cursor: pointer;
-}
-
-.own-node p {
-  margin: 8px 0 10px;
-}
-
 .xray-wait,
 .xray-error {
   margin: 20px var(--gutter);
