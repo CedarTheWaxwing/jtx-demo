@@ -2,7 +2,8 @@ import { memo } from 'react'
 import { bps, sharePrice, tone, usd } from './format'
 import { Num } from './Num'
 import type { Snapshot } from './load'
-import { isThin, REFERENCE_SIZE, SIZES, type Fill, type Side } from './slippage'
+import { InfoLabel } from './InfoLabel'
+import { isThin, REFERENCE_SIZE, SIZES, THIN_BPS, type Fill, type Side } from './slippage'
 import type { Token } from './tokens'
 
 export const SlippageTable = memo(function SlippageTable({ side, token, snapshot, loading }: { side: Side; token: Token; snapshot: Snapshot | null; loading: boolean }) {
@@ -57,7 +58,12 @@ function Row({ i, size, fill, missing, perShare }: { i: number; size: number; fi
       <th scope="row">
         {usd(size)}
         {fill?.kind === 'partial' && <span className="fills-only">fills only {usd(fill.filledUsd)}</span>}
-        {isThin(fill) && <span className="fills-only">very thin market</span>}
+        {isThin(fill) && (
+          <InfoLabel className="fills-only" label="very thin market">
+            The order fills, but only by moving the price more than {THIN_BPS / 100}%. It shows how little there is to trade
+            against, not a price worth paying.
+          </InfoLabel>
+        )}
       </th>
       <td className={`num strong ${fill ? tone(fill.slippageBps) : 'flat'}`}>
         <Num>{fill ? bps(fill.slippageBps) : missing}</Num>

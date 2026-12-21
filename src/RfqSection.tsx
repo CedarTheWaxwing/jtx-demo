@@ -23,7 +23,6 @@ export const RfqSection = memo(function RfqSection({ stock, history }: { stock: 
   return (
     <section className="block">
       <h3>Price against RFQ</h3>
-      <p className="lede">Jupiter and Backpack's stock desk, same order.</p>
       {history === undefined ? (
         <p className="note">Loading saved quotes.</p>
       ) : run && run.shares ? (

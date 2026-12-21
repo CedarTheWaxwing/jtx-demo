@@ -180,46 +180,6 @@ h4 {
   margin: 0;
 }
 
-/* A way in to Fills from the market pages, under the intro. */
-.xray-promo {
-  display: flex;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 12px var(--gutter);
-  border-bottom: 1px solid var(--rule);
-  background: var(--chip);
-  color: var(--soft);
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: background 0.2s;
-}
-
-.xray-promo:hover {
-  background: var(--chip-on);
-}
-
-.xray-promo-label {
-  flex: none;
-  padding: 3px 8px;
-  background: var(--good);
-  color: var(--paper);
-  font: 600 0.75rem var(--mono);
-}
-
-.xray-promo-text {
-  flex: 1;
-}
-
-.xray-promo-go {
-  color: var(--ink);
-  font-size: 1rem;
-  transition: transform 0.2s var(--ease);
-}
-
-.xray-promo:hover .xray-promo-go {
-  transform: translateX(4px);
-}
-
 .block-head {
   display: flex;
   flex-wrap: wrap;
@@ -390,20 +350,6 @@ article > .block-head {
   animation: pulse 0.9s ease-in-out infinite alternate;
 }
 
-/* Space is held while quotes load, so the tables don't move. */
-.summary {
-  min-height: 1.5em;
-  margin-top: 8px;
-  margin-bottom: 0;
-  color: var(--soft);
-}
-
-.summary strong {
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-}
-
 /* Cells run edge to edge and are parted by one line, like the stat row of a portfolio. */
 .sides {
   display: grid;
@@ -547,6 +493,55 @@ tbody .reference .num {
   color: var(--bad);
 }
 
+/* A label with a popup that explains it (InfoLabel.tsx). */
+.info-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: help;
+}
+
+.info-mark {
+  flex: none;
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.info-label:is(:hover, :focus-visible) .info-mark {
+  opacity: 1;
+}
+
+.info-tip {
+  position: fixed;
+  z-index: 50;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 16px));
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  background: var(--chip);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--soft);
+  pointer-events: none;
+  animation: appear 0.15s;
+}
+
+.info-tip.above {
+  transform: translateY(-100%);
+}
+
 .good,
 tbody .good {
   color: var(--good);
@@ -597,13 +592,6 @@ tbody .flat {
 .block > h3,
 .block-head h3 {
   font-size: 1.375rem;
-}
-
-.lede {
-  margin: 4px 0 0;
-  max-width: 78ch;
-  color: var(--soft);
-  font-size: 0.9375rem;
 }
 
 .note.warn {

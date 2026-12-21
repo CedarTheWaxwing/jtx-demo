@@ -40,7 +40,6 @@ export const KrakenSections = memo(function KrakenSections({ token, snapshot, lo
       </section>
       <section className="block">
         <h3>Slippage against Kraken</h3>
-        <p className="lede">Same order, each against $1k on its own venue.</p>
         {kraken === null ? (
           failed
         ) : (

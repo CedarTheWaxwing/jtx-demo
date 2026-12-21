@@ -1,14 +1,12 @@
 import { createElement, lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { CloseGap } from './CloseGap'
-import { bps, quoteTime } from './format'
+import { quoteTime } from './format'
 import { HistorySection } from './HistoryChart'
 import { KrakenSections } from './KrakenSections'
 import { loadedXray, loadXray } from './loadXray'
 import type { Snapshot } from './load'
-import { Num } from './Num'
 import { RfqSection } from './RfqSection'
-import { isThin, THIN_BPS } from './slippage'
 import { fetchCloses, fetchHistory, type Closes, type History, type Latest } from './saved'
 import type { Example } from './xray'
 import { SlippageTable } from './SlippageTable'
@@ -117,15 +115,6 @@ export default function App({ latest, closes: early, examples }: { latest: Lates
           </p>
           <p className="disclaimer">Unofficial, not affiliated with JTX</p>
         </div>
-        {trade === undefined && (
-          <a className="xray-promo" href="#fills" onClick={toTop} onPointerEnter={loadXray}>
-            <span className="xray-promo-label">Fills</span>
-            <span className="xray-promo-text">Paste a JTX trade and see what it really cost: price, fee and the market that second.</span>
-            <span className="xray-promo-go" aria-hidden="true">
-              →
-            </span>
-          </a>
-        )}
         {trade !== undefined ? (
           <Xray signature={trade} examples={examples} />
         ) : (
@@ -192,7 +181,6 @@ function TokenView({ token, latest, closes }: { token: Token; latest: Snapshot |
           </button>
         </div>
       </div>
-      <p className="summary">{summary(snapshot)}</p>
       {error && (
         <p className="error" role="alert">
           {error}. {snapshot?.complete ? `Showing quotes from ${quoteTime(snapshot.at)}.` : ''} Retrying every {REFRESH_MS / 1000}s.
@@ -208,12 +196,6 @@ function TokenView({ token, latest, closes }: { token: Token; latest: Snapshot |
           route differently and fill more.
         </p>
       )}
-      {hasThin(snapshot) && (
-        <p className="note">
-          “Very thin market”: the order fills, but only by moving the price more than {THIN_BPS / 100}%. It shows how little is
-          there to trade against, not a price worth paying.
-        </p>
-      )}
       {token.kind === 'stock' ? (
         <>
           <p className="note">{snapshot && closes !== undefined ? ratioText(token, snapshot.shares) : ' '}</p>
@@ -221,7 +203,6 @@ function TokenView({ token, latest, closes }: { token: Token; latest: Snapshot |
         </>
       ) : (
         <>
-          <p className="note">Solana liquidity only.</p>
           <KrakenSections token={token} snapshot={snapshot} loading={loading} />
         </>
       )}
@@ -237,29 +218,8 @@ function ratioText(stock: Stock, shares: number | null): string {
   return `1 ${stock.symbol} = ${n} (on-chain multiplier). Prices are per share.`
 }
 
-function hasThin(s: Snapshot | null): boolean {
-  return Object.values(s?.fills ?? {}).some(isThin)
-}
-
 function hasPartial(s: Snapshot | null): boolean {
   return Object.values(s?.fills ?? {}).some((f) => f?.kind === 'partial')
-}
-
-/** The $100k row in words. */
-function summary(s: Snapshot | null): React.ReactNode {
-  const buy = s?.fills['buy-100000']
-  const sell = s?.fills['sell-100000']
-  if (buy?.kind !== 'full' || sell?.kind !== 'full') return ' '
-  const part = (v: number) => (
-    <strong>
-      <Num>{bps(v)}</Num> bps
-    </strong>
-  )
-  return (
-    <>
-      $100k slippage: buy {part(buy.slippageBps)}, sell {part(sell.slippageBps)}
-    </>
-  )
 }
 
 const Method = memo(function Method() {
