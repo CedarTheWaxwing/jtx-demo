@@ -59,6 +59,17 @@ Cloudflare builds on each commit to main, including the ones the scheduled job m
 
 ## Scheduled job
 
-[`.github/workflows/snapshot.yml`](.github/workflows/snapshot.yml) commits `public/data` to main every 2 hours and needs no secrets. To also publish to GitHub Pages, set Pages to deploy from GitHub Actions and add the repository variable `DEPLOY_PAGES` with the value `true`.
+[`.github/workflows/snapshot.yml`](.github/workflows/snapshot.yml) commits `public/data` to main every 2 hours and needs no secrets. A Cloudflare timer starts it on time (below); GitHub's own schedule is a backup that saves only when the timer hasn't in the last 100 minutes. To also publish to GitHub Pages, set Pages to deploy from GitHub Actions and add the repository variable `DEPLOY_PAGES` with the value `true`.
+
+
+### Save timer
+
+GitHub starts scheduled runs late, or not at all, on small repositories. [`timer/worker.js`](timer/worker.js) is a Cloudflare Worker that asks GitHub to run the save every 2 hours, which it does straight away. Free on Cloudflare's plan.
+
+1. **Token.** On GitHub: Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Repository access: only `jtx-demo`. Permissions: Actions, read and write (Metadata, read, comes with it). Pick the longest expiry you're happy with; saves fall back to GitHub's late schedule when it runs out. Copy the token.
+2. **Worker.** In Cloudflare: Workers & Pages → Create → Workers → start from Hello World, name it `save-timer`, deploy. Then Edit code, replace everything with `timer/worker.js`, and deploy again.
+3. **Secret.** The Worker's Settings → Variables and Secrets → Add: type Secret, name `GITHUB_TOKEN`, value the token. Deploy.
+4. **Schedule.** Settings → Trigger events → Add → Cron triggers: `23 */2 * * *` (UTC). Save.
+5. **Check.** After the next :23 of an even hour, GitHub's Actions tab shows a Snapshot run started by `workflow_dispatch`. If none, the Worker's Logs show GitHub's answer: 401 is a wrong or expired token, 403 a missing permission.
 
 To add a stock or coin, add it to [`src/tokens.ts`](src/tokens.ts) with its mint address from Jupiter's verified list, then run `npm run snapshot`.

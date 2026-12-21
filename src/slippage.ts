@@ -12,6 +12,15 @@ export type Reply =
   | { kind: 'none'; reason: string }
 
 /** One order size on one side, measured against the $1k price. Prices are USDC per token. */
+/**
+ * Past this, an order fills only by draining small pools. The number is real, but it shows that
+ * there is little to trade against, not a price anyone would choose to pay.
+ */
+export const THIN_BPS = 500
+
+/** A full fill so costly that the market is better called thin. */
+export const isThin = (f: Fill | undefined): boolean => f?.kind === 'full' && f.slippageBps > THIN_BPS
+
 export type Fill =
   | {
       kind: 'full' | 'partial'

@@ -8,6 +8,18 @@ import type { Stock } from './tokens'
 /** Jupiter against Backpack's indicative RFQ quote, both saved by the same scheduled run. */
 export const RfqSection = memo(function RfqSection({ stock, history }: { stock: Stock; history: History | null | undefined }) {
   const run = history ? latestRfqRun(history) : null
+  // Backpack only quotes while the US market is open. Until it has, this is one line, not a section.
+  if (history !== undefined && !(run && run.shares)) {
+    return (
+      <section className="block rfq-empty">
+        <h3>Price against RFQ</h3>
+        <p className="note">
+          {emptyText(history)} Not compared: Ondo (needs an API key) and JTX (no
+          public quote API found).
+        </p>
+      </section>
+    )
+  }
   return (
     <section className="block">
       <h3>Price against RFQ</h3>
@@ -28,9 +40,7 @@ export const RfqSection = memo(function RfqSection({ stock, history }: { stock: 
             “Fills only” rows aren't compared.
           </p>
         </>
-      ) : (
-        <p className="note">{emptyText(history)}</p>
-      )}
+      ) : null}
       <p className="note">
         Not compared: Ondo (needs an API key) and JTX (no public quote API found).
       </p>
@@ -41,7 +51,8 @@ export const RfqSection = memo(function RfqSection({ stock, history }: { stock: 
 function emptyText(history: History | null): string {
   const last = history?.runs.findLast((r) => r.rfq)
   const first = last?.rfq?.buy[0]
-  if (!last || !first || !('none' in first)) return 'No Backpack quote saved yet.'
+  if (!last || !first || !('none' in first)) return 'No Backpack quote saved yet. It quotes only while the US market is open.'
+  if (first.none === 'noActiveSession') return `No Backpack quote yet: it quotes only while the US market is open. Last checked ${dayTime(last.at)}.`
   return `No Backpack quote saved yet. Last check ${dayTime(last.at)}: ${reasonText(first.none).toLowerCase().replace('us ', 'US ')}.`
 }
 

@@ -4,9 +4,11 @@ import { CloseGap } from './CloseGap'
 import { bps, quoteTime } from './format'
 import { HistorySection } from './HistoryChart'
 import { KrakenSections } from './KrakenSections'
+import { loadXray } from './loadXray'
 import type { Snapshot } from './load'
 import { Num } from './Num'
 import { RfqSection } from './RfqSection'
+import { isThin, THIN_BPS } from './slippage'
 import { fetchCloses, fetchHistory, type Closes, type History, type Latest } from './saved'
 import { SlippageTable } from './SlippageTable'
 import { CRYPTO, STOCKS, TOKENS, type Stock, type Token } from './tokens'
@@ -17,7 +19,7 @@ import { REFRESH_MS, useQuotes } from './useQuotes'
 /** The token named in the address (#NVDAx), so a link opens the same one. */
 const tokenFromHash = (): Token => TOKENS.find((s) => `#${s.symbol}` === globalThis.location?.hash) ?? STOCKS[0]
 
-const XrayPage = lazy(() => import('./XrayPage'))
+const XrayPage = lazy(loadXray)
 
 /** The trade named in the address: a signature, null for the page without one, undefined for other pages. */
 function tradeFromHash(): string | null | undefined {
@@ -97,6 +99,15 @@ export default function App({ latest, closes: early }: { latest: Latest; closes:
           </p>
           <p className="disclaimer">Unofficial, not affiliated with JTX</p>
         </div>
+        {trade === undefined && (
+          <a className="xray-promo" href="#xray" onClick={toTop} onPointerEnter={loadXray}>
+            <span className="xray-promo-label">Fill X-ray</span>
+            <span className="xray-promo-text">Paste a JTX trade and see what it really cost: price, fee and the market that second.</span>
+            <span className="xray-promo-go" aria-hidden="true">
+              →
+            </span>
+          </a>
+        )}
         {trade !== undefined ? (
           <Suspense fallback={<main className="xray" />}>
             <XrayPage signature={trade} />
@@ -158,7 +169,7 @@ function TokenView({ token, latest, closes }: { token: Token; latest: Snapshot |
         <div className="status">
           <span className="quoted">
             <i className={error ? 'dot failed' : 'dot'} aria-hidden="true" />
-            {snapshot ? `Quoted ${quoteTime(snapshot.at)}` : loading ? 'Quoting' : 'No quotes'}
+            {snapshot ? (behind && loading ? `Updating quotes from ${quoteTime(snapshot.at)}` : `Quoted ${quoteTime(snapshot.at)}`) : loading ? 'Quoting' : 'No quotes'}
           </span>
           <button type="button" className="primary" onClick={() => loading || refresh()}>
             Refresh
@@ -179,6 +190,12 @@ function TokenView({ token, latest, closes }: { token: Token; latest: Snapshot |
         <p className="note">
           “Fills only”: the part Jupiter's route could fill, and the slippage on that part. Not a ceiling: a smaller order can
           route differently and fill more.
+        </p>
+      )}
+      {hasThin(snapshot) && (
+        <p className="note">
+          “Very thin market”: the order fills, but only by moving the price more than {THIN_BPS / 100}%. It shows how little is
+          there to trade against, not a price worth paying.
         </p>
       )}
       {token.kind === 'stock' ? (
@@ -202,6 +219,10 @@ function ratioText(stock: Stock, shares: number | null): string {
   if (!shares) return `Couldn't read the ${stock.symbol} share ratio, so no per-share prices. Slippage isn't affected.`
   const n = shares === 1 ? `1 ${stock.underlying} share` : `${shares.toFixed(5)} ${stock.underlying} shares`
   return `1 ${stock.symbol} = ${n} (on-chain multiplier). Prices are per share.`
+}
+
+function hasThin(s: Snapshot | null): boolean {
+  return Object.values(s?.fills ?? {}).some(isThin)
 }
 
 function hasPartial(s: Snapshot | null): boolean {

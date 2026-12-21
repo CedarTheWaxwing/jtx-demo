@@ -1,8 +1,10 @@
 # Every 2 hours: save stock closes, share ratios, Jupiter slippage (stocks and crypto) and Backpack's indicative quotes
 # as static JSON in public/data, and commit them to main. No secrets needed: every source is public.
 #
-# GitHub runs its schedule late under load and sometimes skips a run, so history has gaps.
-# The chart draws a hole of more than 6 hours as a break.
+# On time: a Cloudflare Worker (timer/worker.js) starts this every 2 hours at :23, through
+# workflow_dispatch. GitHub's own schedule runs late or skips on small repositories, so it is only a
+# backup: at :53 it saves if nothing was saved in the last 100 minutes, and otherwise stops.
+# The chart joins a hole of more than 6 hours with a faint line.
 #
 # Deploying to GitHub Pages is off until the repository variable DEPLOY_PAGES is "true" (and Pages
 # is set to deploy from GitHub Actions). It has to happen here: commits made with the workflow's
@@ -15,7 +17,7 @@ name: Snapshot
 
 on:
   schedule:
-    - cron: "23 */2 * * *"
+    - cron: "53 */2 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -36,16 +38,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          # Enough history to find the last save.
+          fetch-depth: 30
+
+      # The backup schedule stops here when the timer has already saved. Every step after this one
+      # is skipped then, so nothing is committed and nothing is built.
+      - name: Saved recently?
+        id: recent
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          last=$(git log -1 --format=%ct -- public/data)
+          age=$(( $(date +%s) - ${last:-0} ))
+          echo "Last save $(( age / 60 )) minutes ago."
+          if [ "$age" -lt 6000 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "The timer saved recently: nothing to do."; fi
 
       - uses: actions/setup-node@v4
+        if: ${{ steps.recent.outputs.skip != 'true' }}
         with:
           node-version: 22
 
       # The script uses only Node and this repository's own files, so nothing is installed.
       - name: Save closes and quotes
+        if: ${{ steps.recent.outputs.skip != 'true' }}
         run: npm run snapshot
 
       - name: Commit
+        if: ${{ steps.recent.outputs.skip != 'true' }}
         run: |
           git add public/data
           if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi

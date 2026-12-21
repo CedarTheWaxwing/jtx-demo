@@ -89,8 +89,10 @@ export function useQuotes(token: Token, saved: Snapshot | undefined) {
         await wait(left, signal)
       }
       forced.current = false
-      while (!signal.aborted) {
-        await visible(signal)
+      // The first load is asked for, by opening the page or choosing a token, so it runs even in a
+      // background tab. Only the repeats wait until the tab can be seen.
+      for (let first = true; !signal.aborted; first = false) {
+        if (!first) await visible(signal)
         patch({ loading: true })
         try {
           await loadToken(token, null, signal, (s) => {

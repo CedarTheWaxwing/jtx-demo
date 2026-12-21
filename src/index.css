@@ -35,7 +35,8 @@
   --edge: #3b3b36;
   --ink: #f2f1ee;
   --soft: #a7a79f;
-  --muted: #8c8c81;
+  /* Footnotes, labels and axes: 6.7:1 on the page, a step below --soft. */
+  --muted: #9a9a8f;
   --good: #70d6af;
   --bad: #e8695e;
   --bad-wash: rgba(232, 105, 94, 0.1);
@@ -164,6 +165,59 @@ h4 {
 
 .intro .disclaimer {
   color: var(--ink);
+}
+
+/* The RFQ section before Backpack has quoted: a heading and one line. */
+.rfq-empty {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 16px;
+}
+
+.rfq-empty .note {
+  flex: 1 1 320px;
+  margin: 0;
+}
+
+/* A way in to the X-ray from the market pages, under the intro. */
+.xray-promo {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--rule);
+  background: var(--chip);
+  color: var(--soft);
+  font-size: 0.875rem;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.xray-promo:hover {
+  background: var(--chip-on);
+}
+
+.xray-promo-label {
+  flex: none;
+  padding: 3px 8px;
+  background: var(--good);
+  color: var(--paper);
+  font: 600 0.75rem var(--mono);
+}
+
+.xray-promo-text {
+  flex: 1;
+}
+
+.xray-promo-go {
+  color: var(--ink);
+  font-size: 1rem;
+  transition: transform 0.2s var(--ease);
+}
+
+.xray-promo:hover .xray-promo-go {
+  transform: translateX(4px);
 }
 
 .block-head {
@@ -639,7 +693,6 @@ thead th.wrap {
   width: 100%;
   height: 300px;
   touch-action: pan-y;
-  cursor: crosshair;
 }
 
 .curve .grid {
@@ -679,6 +732,13 @@ thead th.wrap {
 
 .series-sell path {
   stroke-dasharray: 6 4;
+}
+
+/* Over a hole in the saves: joined, but plainly not measured. */
+.curve path.hole {
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+  opacity: 0.45;
 }
 
 .curve .lines {

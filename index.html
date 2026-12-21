@@ -19,7 +19,7 @@
       } catch {}
       if (location.hash && location.hash !== '#SPYx') document.documentElement.classList.add('other-token')
       window.early = {}
-      for (const name of ['latest.json', 'closes.json']) {
+      for (const name of location.hash.startsWith('#xray') ? ['latest.json', 'closes.json', 'fills.json'] : ['latest.json', 'closes.json']) {
         window.early[name] = fetch('./data/' + name, { cache: 'no-cache' })
         window.early[name].catch(() => {})
       }

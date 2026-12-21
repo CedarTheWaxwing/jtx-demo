@@ -8,7 +8,7 @@ import { useWidth } from './useWidth'
 const H = 300
 const PAD = { top: 24, right: 20, bottom: 36, left: 60 }
 const HOUR = 3_600_000
-/** Runs are every 2 hours but GitHub starts some late. A longer hole than this is drawn as a break, not a line. */
+/** Runs are every 2 hours but GitHub starts some late or skips them. A longer hole than this is bridged by a faint line. */
 const BREAK_MS = 6 * HOUR
 
 function niceStep(range: number): number {
@@ -42,19 +42,29 @@ type Point = { at: number; buy: SavedFill; sell: SavedFill }
 const value = (f: SavedFill): number | null => ('bps' in f ? f.bps : null)
 const partial = (f: SavedFill): boolean => 'fills' in f && f.fills !== undefined
 
-function path(pts: Point[], side: Side, x: (at: number) => number, y: (v: number) => number): string {
-  let d = ''
-  let last: number | null = null
+/**
+ * The line through one side's runs, and apart from it the stretches over a long hole in the saves, or
+ * over runs with no quote at this size: those join up, so the line reads as one, but faintly, as nothing was measured there.
+ */
+function path(pts: Point[], side: Side, x: (at: number) => number, y: (v: number) => number): { line: string; holes: string } {
+  let line = ''
+  let holes = ''
+  let last: { at: number; xy: string } | null = null
+  let missed = false
   for (const p of pts) {
     const v = value(p[side])
     if (v === null) {
-      last = null
+      missed = true
       continue
     }
-    d += `${last !== null && p.at - last <= BREAK_MS ? 'L' : 'M'}${x(p.at).toFixed(1)},${y(v).toFixed(1)} `
-    last = p.at
+    const xy = `${x(p.at).toFixed(1)},${y(v).toFixed(1)}`
+    const joined = last !== null && !missed && p.at - last.at <= BREAK_MS
+    if (last && !joined) holes += `M${last.xy} L${xy} `
+    line += `${joined ? 'L' : 'M'}${xy} `
+    last = { at: p.at, xy }
+    missed = false
   }
-  return d.trim()
+  return { line: line.trim(), holes: holes.trim() }
 }
 
 /** Saved slippage over time for one order size, buys and sells. */
@@ -87,17 +97,21 @@ export const HistorySection = memo(function HistorySection({ history }: { histor
 const Lines = memo(function Lines({ pts, x, y }: { pts: Point[]; x: (at: number) => number; y: (v: number) => number }) {
   return (
     <g className="lines">
-      {(['sell', 'buy'] as const).map((side) => (
-        <g key={side} className={`series-${side}`}>
-          <path d={path(pts, side, x, y)} />
-          {pts.map((p, i) => {
-            const v = value(p[side])
-            if (v === null || (pts.length > 60 && !partial(p[side]))) return null
-            const at = `translate(${x(p.at).toFixed(1)}px, ${y(v).toFixed(1)}px)`
-            return <circle key={i} className={partial(p[side]) ? 'partial' : undefined} style={{ transform: at }} r={3} />
-          })}
-        </g>
-      ))}
+      {(['sell', 'buy'] as const).map((side) => {
+        const { line, holes } = path(pts, side, x, y)
+        return (
+          <g key={side} className={`series-${side}`}>
+            {holes && <path className="hole" d={holes} />}
+            <path d={line} />
+            {pts.map((p, i) => {
+              const v = value(p[side])
+              if (v === null || (pts.length > 60 && !partial(p[side]))) return null
+              const at = `translate(${x(p.at).toFixed(1)}px, ${y(v).toFixed(1)}px)`
+              return <circle key={i} className={partial(p[side]) ? 'partial' : undefined} style={{ transform: at }} r={3} />
+            })}
+          </g>
+        )
+      })}
     </g>
   )
 })
@@ -117,8 +131,9 @@ function Chart({ pts, size }: { pts: Point[]; size: number }) {
   if (!plot) return <p className="note">No {usd(size)} quote in the saved runs.</p>
   const { step, ticks, t0, t1, x, y } = plot
   const timeLabel = t1 - t0 < 48 * HOUR ? (t1 - t0 < 12 * HOUR ? shortTime : dayTime) : shortDate
-  // A date with a time is wide: only two fit on a phone.
-  const labels = W >= 500 ? 5 : timeLabel === dayTime ? 2 : 3
+  // As many labels as fit. The end labels hang inward, so the gap between two must be about 1.5 labels wide:
+  // a date with a time is about 118px in the tick font, a date or a time alone about 70px.
+  const labels = Math.min(5, Math.max(2, Math.floor((W - PAD.left) / (timeLabel === dayTime ? 180 : 110)) + 1))
 
   const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -159,7 +174,6 @@ function Chart({ pts, size }: { pts: Point[]; size: number }) {
           <text className="tick" x={PAD.left - 10} y={PAD.top - 12} textAnchor="end">
             bps
           </text>
-          {h && <line className="hover-line" x1={x(h.at)} x2={x(h.at)} y1={PAD.top} y2={H - PAD.bottom} />}
           <Lines pts={pts} x={x} y={y} />
           {h &&
             (['sell', 'buy'] as const).map((side) => {
@@ -184,7 +198,7 @@ function Chart({ pts, size }: { pts: Point[]; size: number }) {
         {h && <Tip point={h} x={x(h.at)} y={y} W={W} />}
       </div>
       <figcaption>
-        Saved about every 2 hours, kept 30 days. Hollow dots are partial fills, with slippage on the filled part only.
+        Saved about every 2 hours, kept 30 days. A faint line crosses hours with no saved run. Hollow dots are partial fills, with slippage on the filled part only.
       </figcaption>
     </figure>
   )
