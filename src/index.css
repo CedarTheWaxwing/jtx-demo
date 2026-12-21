@@ -893,6 +893,12 @@ thead th.wrap {
   text-overflow: ellipsis;
 }
 
+/* No ring: the caret already shows where typing goes. The border brightens a little instead. */
+.xray-search input:focus {
+  outline: none;
+  border-color: var(--muted);
+}
+
 .xray-search input::placeholder {
   color: var(--muted);
   opacity: 1;
